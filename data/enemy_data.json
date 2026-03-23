@@ -2,8 +2,8 @@
     "chort": {
         "lives": 3,
         "speed": 2,
-        "damage": 1,
-        "detection_range": 500,
+        "damage": 0.3,
+        "detection_range": 150,
         "attack_cooldown": 500,
         "colour": [206,69,63],
         "width": 16,
@@ -28,6 +28,37 @@
                 {"x": 391, "y": 463},
                 {"x": 590, "y": 274},
                 {"x": 590, "y": 463}
+            ],
+            "level3": [
+                {"x": 1433, "y": 1405},
+                {"x": 1429, "y": 1448},
+                {"x": 1330, "y": 1448},
+                {"x": 1330, "y": 1391},
+                {"x": 1381, "y": 1425},
+                {"x": 1150, "y": 1532},
+                {"x": 1478, "y": 1158},
+                {"x": 1478, "y": 757},
+                {"x": 1185, "y": 847},
+                {"x": 1205, "y": 847},
+                {"x": 1503, "y": 668},
+                {"x": 1404, "y": 723},
+                {"x": 1372, "y": 783},
+                {"x": 762, "y": 1163},
+                {"x": 760, "y": 900},
+                {"x": 764, "y": 804},
+                {"x": 660, "y": 752},
+                {"x": 632, "y": 842},
+                {"x": 184, "y": 397},
+                {"x": 106, "y": 473},
+                {"x": 174, "y": 581},
+                {"x": 200, "y": 587},
+                {"x": 219, "y": 609},
+                {"x": 229, "y": 634},
+                {"x": 214, "y": 661},
+                {"x": 203, "y": 692},
+                {"x": 216, "y": 716},
+                {"x": 218, "y": 744},
+                {"x": 306, "y": 739}
             ]
         },
         "sound": {
@@ -39,8 +70,8 @@
 
     "goblin": {
         "lives": 1,
-        "speed": 5,
-        "damage": 2,
+        "speed": 2.3,
+        "damage": 0.05,
         "detection_range": 200,
         "attack_cooldown": 500,
         "colour": [60,116,76],
@@ -58,8 +89,21 @@
         "frame_path": "./Dungeon/frames/goblin",
         "spawn_locations": {
             "level1": [
+                
             ],
+            
             "level2": [
+                {"x": 676, "y": 110},
+                {"x": 676, "y": 157},
+                {"x": 656, "y": 167},
+                {"x": 643, "y": 154},
+                {"x": 653, "y": 133},
+                {"x": 644, "y": 106},
+                {"x": 409, "y": 106},
+                {"x": 245, "y": 140},
+                {"x": 152, "y": 144},
+                {"x": 46, "y": 56},
+                {"x": 127, "y": 16}
             ]
         },
         "sound": {
@@ -80,7 +124,7 @@
                       "./Assets/Sounds/Goblin/goblin-hurt (5).mp3",
                       "./Assets/Sounds/Goblin/goblin-hurt (6).mp3"
                     ],
-            "death": ["./Assets/Sounds/Goblin/goblin-death.mp3",
+            "death": [
                        "./Assets/Sounds/Goblin/goblin-death (2).mp3",
                        "./Assets/Sounds/Goblin/goblin-death (3).mp3",
                        "./Assets/Sounds/Goblin/goblin-death (4).mp3"
@@ -179,10 +223,10 @@
         },
 
         "big_demon": {
-            "lives": 14,
-            "speed": 6,
+            "lives": 150,
+            "speed": 2,
             "damage": 30,
-            "detection_range": 1600,
+            "detection_range": 100,
             "attack_cooldown": 500,
             "colour": [206,69,63],
             "width": 32,
@@ -203,6 +247,8 @@
                 "level2": [
                 ],
                 "level3": [
+                    {"x": 1334, "y": 1230},
+                    {"x": 1433, "y": 1405}
                 ]
             },
             "sound": {

@@ -9,20 +9,14 @@ from world.camera import Camera
 
 
 class Lighting:
-    """
-    Renders a radial vignette affect around the player to simulate torch light.
-
-    A warm gradient surface is blended over a dark overlay each frame.
-    The gradient is only regenerated when darkness changes.
-    """
     def __init__(self, radius: int, darkness: int = 210) -> None:
         """
         Create Lighting instance.
 
         Args:
             radius: Initial light radius in world pixels.
-            darkness: Alpha value of the dark overlay (0–255)
-                make the unlit areas darker (default 210).
+            darkness: Alpha value of the dark overlay 
+                make the unlit areas darker 
         """
         self.radius = radius
         self.x = 0
@@ -44,49 +38,52 @@ class Lighting:
         self.last_screen_size = (0, 0)
 
     def _regenerate_light_surface(self) -> None:
-        """Regenerate the light gradient surface."""
+        """regenerate the light gradient surfase """
         import pygame.surfarray as surfarray
         
         self.surface.fill((0, 0, 0, 0))
         
-        # Get pixel arrays for direct manipulation which is faster than drawing
+        # Get pixel arrays for direct manipulation which is faster then drawing
         pixels = surfarray.pixels3d(self.surface)
         alphas = surfarray.pixels_alpha(self.surface)
         
-        center = self.radius
+        centre = self.radius
         
         for y in range(self.radius* 2):
             for x in range(self.radius* 2):
-                dx = x - center
-                dy = y - center
+                dx = x - centre
+                dy = y - centre
                 dist = (dx*dx + dy*dy)**0.5
                 
                 if dist <= self.radius:
-                    ratio = dist / self.radius  # 0 at center 1 at edge
+                    ratio = dist / self.radius  # 0 at centre 1 at edge
                     
-                    # Quadratic falloff for smooth gradient                       
+                    # Quadratic falloff for smooth gradent                       
                     
                     pixels[x, y, 0] = int(255*(1-ratio*0.2))
                     pixels[x, y, 1] = int(200 - ratio * 50)
+
                     pixels[x, y, 2] = int(100 - ratio * 80)
+
+
                     alphas[x, y] = int(( (1 - ratio)**2)*self.darkness)
 
     def update(self, player: Player, camera: Camera, darkness: int = 210) -> None:
         """
-        Recompute the light position each frame.
+        Recompute the light position each frame
 
-        Args:
-            player: Player entity whose centre is used as the light source.
-            camera: Active camera for world–to–screen projection.
-            darkness: Target darkness override (default 210).
+        Args
+            player: Player entity whose centre is used as the light source
+            camera: Active camera for world–to–screen projection
+            darkness: Target darkness override
 
         """
-        # Only regenerate if darkness changed
+        # Only regenerate if darkness chagned
 
         if self.darkness!=darkness:
             self.darkness = darkness
             
-            # Recreate surface if size changed
+            # Recreate surfase if size changed
             if self.surface.get_width() != self.radius*2:
                 self.surface = pygame.Surface((self.radius*2, self.radius*2), pygame.SRCALPHA)
                 self.surface = self.surface.convert_alpha()
@@ -94,11 +91,11 @@ class Lighting:
 
 
 
-        player_center_x= player.x+ (player.width/2)
-        player_center_y= player.y +(player.height/2)
+        player_centre_x= player.x+ (player.width/2)
+        player_centre_y= player.y +(player.height/2)
         
-        self.x = player_center_x*camera.zoom + camera.offset_x
-        self.y = player_center_y*camera.zoom + camera.offset_y
+        self.x = player_centre_x*camera.zoom + camera.offset_x
+        self.y = player_centre_y*camera.zoom + camera.offset_y
         
     def draw(self, surface: pygame.Surface, camera: Camera) -> None:
         """
@@ -124,10 +121,10 @@ class Lighting:
         #reuse the surface instead of creating new one
         self.dark_overlay.fill((0, 0, 0, self.darkness))
         
-        center_x = int(self.x)
-        center_y = int(self.y)
+        centree_x = int(self.x)
+        centree_y = int(self.y)
         
-        self.dark_overlay.blit(self.surface, (center_x - self.radius, center_y - self.radius), special_flags=pygame.BLEND_RGBA_SUB)
+        self.dark_overlay.blit(self.surface, (centree_x - self.radius, centree_y - self.radius), special_flags=pygame.BLEND_RGBA_SUB)
 
         try:
             surface.blit(self.dark_overlay, (0, 0))

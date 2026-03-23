@@ -8,7 +8,7 @@ class Pathfind:
     """A* pathfinder that accounts for the agent's physical footprint.
 
     The collision grid is expanded (C-space) so that a point-sized A* search
-    produces paths that a rectangular agent of size *agent_w* x *agent_h* can
+    produces paths that a rectangular agent of size agent width x agent height can
     follow without clipping walls.
     """
 
@@ -23,6 +23,7 @@ class Pathfind:
         self.grid = grid
         self.rows = len(grid)
         self.cols = len(grid[0])
+
         self.agent_w = agent_w
         self.agent_h = agent_h
 
@@ -30,14 +31,13 @@ class Pathfind:
 
     
     def build_prefix(self) -> list[list[int]]:
-        """Build a 2-D prefix-sum table over the *inverted* grid.
+        """Build a 2-D prefix-sum table over the inverted grid.
 
         Inverted means walkable (1) becomes 1 in the prefix sum so that
-        :meth:`rect_sum` can test whether a rectangular region is fully
+        rect_sum can test whether a rectangular region is fully
         walkable in O(1).
 
-        Returns:
-            ``(rows+1) x (cols+1)`` prefix-sum table.
+
         """
         # Create a grid to 0
         ps = [[0]*(self.cols+1) for _ in range(self.rows+1)]
@@ -46,6 +46,7 @@ class Pathfind:
             #each column
             for c in range(self.cols):
                 # Invert grid value so 1 goes to 0 and vis versa
+
                 inverted_val = 0 if self.grid[r][c] == 1 else 1
                 # Compute prefix sum for cell (r+1, c+1)
                 ps[r+1][c+1] = (
@@ -58,23 +59,23 @@ class Pathfind:
         return ps
 
     def rect_sum(self, ps: list[list[int]], r: int, c: int, h: int, w: int) -> int:
-        """Return the sum of prefix values in the rectangle [r..r+h, c..c+w].
+        """Return the sum of prefix values in the rectangle
 
         Args:
             ps: Prefix-sum table from :meth:`build_prefix`.
-            r: Top row index (0-based).
-            c: Left column index (0-based).
-            h: Rectangle height in cells.
-            w: Rectangle width in cells.
+            r: Top row index
+            c: Left column index 
+            h: Rectangle height 
+            w: Rectangle width 
 
         Returns:
-            Integer sum; 0 means the region is fully walkable.
+            Integer sum 0 means the region is fully walkable.
         """
         # Returns the sum of values in rectangle from (r, c) to (r+h-1, c+w-1)
         return ps[r+h][c+w] - ps[r][c+w] - ps[r+h][c] + ps[r][c]
 
     def build_cspace(self) -> list[list[int]]:
-        """Expand obstacles by the agent's footprint to produce a C-space grid.
+        """Expand obstacles by the agent's footprint to produce a C-space grid
 
         Returns:
             2-D grid of same shape as the input where 1 = blocked for the
@@ -83,6 +84,7 @@ class Pathfind:
         ps = self.build_prefix()
 
         #initialise cspace grid 1= block 0 =walkable
+
         cspace = [[1]*self.cols for _ in range(self.rows)]
         # Loop over all possible top-left positions for the agent
         for r in range(self.rows - self.agent_h + 1):
@@ -99,10 +101,10 @@ class Pathfind:
    
     def find_path(self, start: tuple[int, int], goal: tuple[int, int]) -> list[tuple[int, int]]:
         """
-        Find an A* path from start to goal in the C-space grid.
+        Find an A star path from start to goal in the C-space grid
 
-        Temporarily unblocks the start/goal cells if needed so the search can
-        always begin and end, then restores them afterwards.
+        Temporarily unblocks the start goal cells if needed so the search can
+        always begin and en then restoe them afterwards
 
         Args:
             start: row, col of the starting cell
@@ -120,14 +122,14 @@ class Pathfind:
         goal = (max(0, min(goal[0], self.rows-1)), max(0, min(goal[1], self.cols-1)))
         
         
-        start_was_blocked = self.cspace[start[0]][start[1]] == 1
-        goal_was_blocked = self.cspace[goal[0]][goal[1]] == 1
+        startWasBlocked = self.cspace[start[0]][start[1]] == 1
+        goalWasBlocked = self.cspace[goal[0]][goal[1]] == 1
         
         #if start is blocked then unblock it temporarily so that search can start anyways
-        if start_was_blocked:
+        if startWasBlocked:
             self.cspace[start[0]][start[1]]=0
 
-        if goal_was_blocked:
+        if goalWasBlocked:
 
             self.cspace[goal[0]][goal[1]] =0
         
@@ -206,17 +208,17 @@ class Pathfind:
             return path
             
         finally:
-            if start_was_blocked:
+            if startWasBlocked:
                 self.cspace[start[0]][start[1]] = 1
-            if goal_was_blocked:
+            if goalWasBlocked:
                 self.cspace[goal[0]][goal[1]] = 1
 
    
     def print_grid(self, grid: list[list[int]]) -> None:
-        """Print a grid to stdout using ``'#'`` for blocked and ``'.'`` for walkable.
+        """Print a grid to stdout using # for blocked and . for walkable.
 
         Args:
-            grid: 2-D integer grid to print.
+            grid: 2-D integer grid to print
         """
         for row in grid:
             print("".join("#" if x else "." for x in row))

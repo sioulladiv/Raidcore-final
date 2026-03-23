@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 class TiledMap:
     """
-     Wraps a pytmx map and provides rendering helpers.
+     Wraps a pytmx map and provides rendering helpers
 
     Supports multi-layer rendering with frustum culling, per-level collision,
     and data extraction for chests, levers and end-level trigger zones.
@@ -28,6 +28,7 @@ class TiledMap:
         self.height = self.tmx_data.height*self.tmx_data.tileheight
 
         self.lever_states = {
+
             'lever1': False,
             'lever2': False,
             'lever3': False,
@@ -59,7 +60,7 @@ class TiledMap:
             layer: A pytmx tile-layer object.
 
             visible_bounds: Optional (start_x, start_y, end_x, end_y) tile
-                coordinate window for culling; when None all tiles render.
+                coordinate window for culling when None all tiles render.
         """
 
         for x,y,gid in layer:
@@ -74,8 +75,8 @@ class TiledMap:
             
             if tile:
 
-                position = (x*self.tmx_data.tilewidth, y*self.tmx_data.tileheight)
-                surface.blit(tile, position)
+                posistion = (x*self.tmx_data.tilewidth, y*self.tmx_data.tileheight)
+                surface.blit(tile, posistion)
                 
     def render_group_layers(self,surface:pygame.Surface,group_name: str, visible_bounds: tuple[int, int, int, int] | None = None) -> None:
         """
@@ -200,6 +201,7 @@ class TiledMap:
                 if tile_image:
 
                     self.chest_tiles.append({
+
                         'x': x*self.tmx_data.tilewidth,
                         'y': y*self.tmx_data.tileheight,
                         'type': 'treasure'  
@@ -229,13 +231,14 @@ class TiledMap:
                         'x': x * self.tmx_data.tilewidth,
                         'y': y * self.tmx_data.tileheight,
                         'type': 'lever'  
+
                     })
         except ValueError:
             print(f"Lever layer '{layer_name}' not found.")
         return self.lever_tiles
 
     def update_lever_state(self, lever_name:str, is_pulled: bool) -> bool:
-        """Update the state of a specific lever (level 2 only) """
+        """Update the state of a specifc lever (level 2 only) """
         if self.current_level == 2 and lever_name in self.lever_states:
             self.lever_states[lever_name] = is_pulled
             self.all_levers_pulled = all(self.lever_states.values())
@@ -254,7 +257,7 @@ class TiledMap:
         return a full-size map surface all layers together.
 
         Args:
-            visible_bounds: a culling window fro the renderers.
+            visible_bounds: a culling window fro the renderers and draw callz.
 
         Returns:
             A new pygame.Surface containing the full rendered map.
@@ -281,7 +284,7 @@ class TiledMap:
             Total number of tiles rendered that frame.
         
         """
-        total_tiles_rendered = 0
+        totalTilesRendered = 0
         
         for layer in self.tmx_data.layers:
             if hasattr(layer, 'data'):
@@ -293,7 +296,7 @@ class TiledMap:
                 elif self.current_level == 2 and layer.name == 'spikes2':
                     if not self.all_levers_pulled:
                         continue
-                total_tiles_rendered += self._render_layer_to_screen(screen, layer, camera, visible_bounds)
+                totalTilesRendered += self._render_layer_to_screen(screen, layer, camera, visible_bounds)
             elif hasattr(layer, 'layers'):
                 for sublayer in layer.layers:
                     if hasattr(sublayer, 'data'):
@@ -305,13 +308,12 @@ class TiledMap:
                         elif self.current_level == 2 and sublayer.name == 'spikes2':
                             if not self.all_levers_pulled:
                                 continue
-                        total_tiles_rendered += self._render_layer_to_screen(screen, sublayer, camera, visible_bounds)
+                        totalTilesRendered += self._render_layer_to_screen(screen, sublayer, camera, visible_bounds)
         
-        return total_tiles_rendered
+        return totalTilesRendered
     
     def _render_layer_to_screen(self, screen:pygame.Surface, layer: object, camera: Camera,visible_bounds: tuple[int, int, int, int]) -> int:
-        """Render a single tile layer directly to screen, using a scaled-tile
-        cache to avoid repeated ``transform.scale`` calls.
+        """
 
         Args:
             screen: The main display surface.
@@ -329,7 +331,7 @@ class TiledMap:
             self.scaled_tile_cache.clear()
             self.last_zoom = camera.zoom
         
-        # Count rendered tiles for performance metrics
+        # Count rendered tiles for performence metrics
         tiles_rendered = 0
         
         for x, y, gid in layer:
@@ -356,7 +358,7 @@ class TiledMap:
                     
                     
                     
-                    # Use cache to avoid repeated scaling of same tile
+                    # Use cache to avoid repeated scalling of same tile
                    
                     cache_key = (gid, scaled_width, scaled_height)
                     if cache_key not in self.scaled_tile_cache:

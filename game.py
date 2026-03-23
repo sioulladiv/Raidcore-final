@@ -36,7 +36,9 @@ with open("data/level_data.json", "r") as f:
     level_data = json.load(f)
 
 tile_size = 16
+playerDataPath = "config/player.json" #highscores and time taken in player data
 
+last_level = 3
 
 class Game:
     """
@@ -45,7 +47,7 @@ class Game:
     loads tiled maps and spawns enemies and initialises UI elements
     runs the main while loop: event processing, updating all entities, renderingeverything to the screen, and managing level transitions
     """
-    def __init__(self, screen_width: int, screen_height: int, displaySize: float, zoom_level: float = 1.0) -> None:
+    def __init__(self, screen_width: int, screen_height: int, displaySize: float, zoom_level: float = 1.0, music: Music | None = None) -> None:
         """
         Initialise all game methods and loads the starting level.
 
@@ -54,6 +56,7 @@ class Game:
             screen_height: height of screen in pixels.
             displaySize: Scaling ratio(screen_width / 2560).
             zoom_level: Initial camera zoom factor(default 1.0).
+            music: Optional shared music controller from the menu.
         """
         pygame.init()
         self.screen_width = screen_width
@@ -103,14 +106,14 @@ class Game:
         
         
         # Load all sound files from the Orbs folder, copies of original with small changes in pitch like in minecraft
-        orbs_folder ="Assets/Sounds/Orbs"
+        orbsFolder ="Assets/Sounds/Orbs"
 
-        if os.path.exists(orbs_folder):
-            for filename in os.listdir(orbs_folder):
+        if os.path.exists(orbsFolder):
+            for filename in os.listdir(orbsFolder):
 
                 if filename.lower().endswith(('.mp3','.ogg')): # check the different audio types as I am using different formats.
                     try:
-                        sound_path = os.path.join(orbs_folder,filename)
+                        sound_path = os.path.join(orbsFolder,filename)
                         sound = pygame.mixer.Sound(sound_path)
                         self.orb_sounds.append(sound)
                         #print(f"Loaded orb sound: {str(filename)}")
@@ -135,14 +138,15 @@ class Game:
         self.game_map.set_current_level(self.level)
         self.path_grid_cach = None  
 
-        #set camera default
+        #set camera defualt
         self.camera = Camera(self.screen_width, self.screen_height, zoom_level)
 
 
         #initialise player and other entities and utils for the game
         self.player = Player(100, 100, 32, 32, (0, 255, 0), self.displaySize)
         self.enemies = []
-        self.music = Music()
+        self.music = music if music is not None else Music(auto_play_menu=False)
+        self.music.play_level_music(self.level)
         self.light = Lighting(200)
 
         
@@ -151,18 +155,18 @@ class Game:
         self.health_bar = HealthBar(int(0.5*screen_width) - 0.5*int(300*self.displaySize) ,int(screen_height-150*self.displaySize) ,
                         int(8* self.displaySize), int(3*self.displaySize), self.displaySize)
 
-        #set bar to bottom right corner
-        bar_width = int(30 * self.displaySize)
+        #set bar to botom right corner
+        barWidht = int(30 * self.displaySize)
 
-        bar_height = int(150 * self.displaySize)
-        bar_x = self.screen_width - bar_width - int(100 * self.displaySize) #100 pixels on right side
+        barHeigth = int(150 * self.displaySize)
+        bar_x = self.screen_width - barWidht - int(100 * self.displaySize) #100 pixels on right side
 
-        bar_y = self.screen_height - bar_height - int(100 * self.displaySize)  #100 pixels from bottom edge
+        bar_y = self.screen_height - barHeigth - int(100 * self.displaySize)  #100 pixels from bottom edge
 
 
 
         #set experience bar
-        self.experience_bar = ExperienceBar(bar_x, bar_y, bar_width, bar_height, self.displaySize)
+        self.experience_bar = ExperienceBar(bar_x, bar_y, barWidht, barHeigth, self.displaySize)
         
         # set functionality variables for the game
         self.player_damage_cooldown = 0 #cooldown timer to stop losing health too fast
@@ -233,14 +237,14 @@ class Game:
                 frame_image = pygame.transform.scale(frame_image, (int(240 * scale), int(180 * scale)))
                 self.letter_frames.append(frame_image)
 
-        #settings all variables to properly time the animation
+        #setings all variables to properly time the animation
         self.show_letter = False
         self.letter_frame_index = 0
         self.letter_animation_timer = 0
         self.letter_animation_speed = 100  
         self.letter_anmation_complete = False
 
-        #set position to the centre of screen for the beautiful letter animation
+        #set position to the centre of screeen for the beautiful letter animation
         if self.letter_frames:
             
             self.letter_x = (self.screen_width -self.letter_frames[0].get_width()) // 2
@@ -252,6 +256,8 @@ class Game:
         #instantiate game over screen
         self.game_over_screen = GameOverScreen(self.screen_width, self.screen_height)
         self.game_over = False
+        self.exit_prompt_active = False
+        self.returntToMenu =False
         self.death_sound_played = False
         self.spikes_deactivated_sound_played = False  
 
@@ -287,7 +293,7 @@ class Game:
         collision_tiles, spike_tiles = self.reload_collision_data()        
         endlevel_tiles = self.game_map.endlevel_layer("endlevel")
 
-        #initialize weapons
+        #initialise weapons
         gun = self.gun
         knife =self.knife
         player_x = self.game_map.width// 2
@@ -311,13 +317,13 @@ class Game:
         running = True
         self.particles = []
         
-        # Initialize dust particle system for lighting effects
+        # Initialise dust particle system for lighting effects
         #self explanatory but if you increase num_particles you will get more particles but it will run slower
         
         self.dust_particles = DustParticleSystem(num_particles=60, light_radius=350)
-        player_center_x = self.player.x + self.player.width/ 2
-        player_center_y = self.player.y+ self.player.height / 2
-        self.dust_particles.initialize(player_center_x, player_center_y)
+        player_centre_x = self.player.x + self.player.width/ 2
+        player_centre_y = self.player.y+ self.player.height / 2
+        self.dust_particles.initialise(player_centre_x, player_centre_y)
     
         # This is used to track when spikes are deactivated so that you can go through it
         # without getting killed
@@ -342,6 +348,18 @@ class Game:
 
     
         while running:
+            if self.returntToMenu:
+
+                self.returntToMenu = False
+                self.restart_game()
+                self.music.play_menu_music()
+                main_menu = BunkerMenu(self.screen_width, self.screen_height, self.displaySize)
+                menu_result = main_menu.run()
+                if menu_result == "start_game":
+                    pygame.display.set_caption("Dungeon Run")
+                    return self.run()
+                running = False
+                continue
             
             self.current_weapon = self.inventory[self.current_weapon_index]['item'] #fetch current weapon from inventory
             # print(f"x: {self.player.x}, y: {self.player.y}")  # Only for debugging
@@ -351,6 +369,8 @@ class Game:
             # logic for game over for sound effects and music to terminate when player dead
             if self.life <= 0 and not self.game_over:
                 self.game_over = True
+                self.game_over_screen.set_mode("game_over")
+                self.Saveplayer_progress(self.level)
                 if not self.death_sound_played:
                     volume = 0.7 * game_settings.get_sfx_volume()
                     self.player_sounds["death"].set_volume(volume)
@@ -411,30 +431,33 @@ class Game:
                     if event.type in self.xp_sound_events:
                         self.xp_sound_events.remove(event.type)
 
-                # Handle events for game over screen
-                elif self.game_over:
+                # Handle events for game over or exit prompt screen
+                elif self.game_over or self.exit_prompt_active:
                     result = self.game_over_screen.handle_events([ event])
-                    # restart or quit based on user input
+                    # continue, restart or quit based on user input
+                    if result == "continue":
+                        self.exit_prompt_active = False
+                        self.game_over_screen.set_mode("game_over")
                     if result == "restart":
                         self.restart_game()
-                        # Full restart: re-enter run() so all local runtime state is rebuilt.
-                        return self.run()
+                        self.music.play_menu_music()
+                        main_menu = BunkerMenu(self.screen_width, self.screen_height, self.displaySize)
+                        menu_result = main_menu.run()
+                        if menu_result == "start_game":
+                            pygame.display.set_caption("Dungeon Run")
+                            return self.run()
+                        running = False
+                        break
                     elif result == "quit":
                         running = False
                 elif event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE and not self.game_over:
-                        pause_menu = BunkerMenu(
-                            self.screen_width,
-                            self.screen_height,
-                            self.displaySize,
-                            is_pause_menu=True,
-                        )
-                        pause_result = pause_menu.run()
-                        if pause_result == "quit":
-                            running = False
-                            break
-                        pygame.display.set_caption("Dungeon Run")
+                        self.exit_prompt_active = True
+                        self.game_over_screen.set_mode("exit_prompt")
                         continue
+
+                    if event.key ==  pygame.K_p:
+                        print(int(self.player.x), int(self.player.y))
                     
                     #debug check if inventpry working properly
                     #if event.key == pygame.K_z:
@@ -509,10 +532,9 @@ class Game:
 
                     # cap index so it can't be too high
                     self.current_weapon_index = min(self.current_weapon_index,len(self.inventory) -1)
-                    # a bit circular but it works; set game class local variable to current weapon from inventory
+                    # a bit circular but it works set game class local variable to current weapon from inventory
                     self.current_weapon = self.inventory[self.current_weapon_index]['item']
-                    if self.current_weapon:
-                        print(f"Swiched to{self.current_weapon}")
+                    
 
                 #use wheel to witch weapons in addition to number keys for smoother experience
                     
@@ -531,23 +553,26 @@ class Game:
                     self.inventory.slot = self.current_weapon_index
 
                     self.current_weapon =self.inventory[self.current_weapon_index]['item']
-                    if self.current_weapon:
-                        print(f"Switched to {self.current_weapon}")
+                    
+
+            # If quit happened in the loop leave immediately.
+            if not running:
+                break
 
             #update all animations for player and health bar, dt used for consistent timing in miliseconds            
             self.player.update_animation( dt)
             health_bar.update_animation(dt) 
             keys =pygame.key.get_pressed()
 
-            if not self.show_letter and not self.game_over:
+            if not self.show_letter and not self.game_over and not self.exit_prompt_active:
                 self.player.update(keys, collision_tiles, endlevel_tiles, self, spike_tiles)
                 camera.update(self.player)
                 light.update(self.player, camera, self.lightlevel)
                 
                 # Update dust particles
-                player_center_x = self.player.x + self.player.width / 2
-                player_center_y = self.player.y + self.player.height / 2
-                self.dust_particles.update(dt, player_center_x, player_center_y, light.radius)
+                player_centre_x = self.player.x + self.player.width / 2
+                player_centre_y = self.player.y + self.player.height / 2
+                self.dust_particles.update(dt, player_centre_x, player_centre_y, light.radius)
 
                 self.show_press_e = False
                 
@@ -711,7 +736,7 @@ class Game:
                 fade_surface.fill((0, 0, 0, self.fade_overlay_alpha))
                 self.screen.blit(fade_surface, (0, 0))
 
-            if self.game_over:
+            if self.game_over or self.exit_prompt_active:
                 self.game_over_screen.draw(self.screen,self.level)
             # Removed os.system call - major performance bottleneck
             # print(self.FPS)  # Debug only
@@ -763,7 +788,7 @@ class Game:
                 endlevel_tiles = self.game_map.endlevel_layer("endlevel")
                 endlevel_tiles = self.game_map.endlevel_layer("endlevel")
 
-            
+        self.Saveplayer_progress(self.level)
         pygame.quit()
 
 
@@ -833,6 +858,12 @@ class Game:
             self.screen.blit(fade_surface, (0, 0))
             pygame.display.flip()
 
+        # If the player just finished the final level then return to main menu.
+        if self.level >= last_level:
+            self.Saveplayer_progress(self.level)
+            self.returntToMenu = True
+            return
+
         #after transition increment level and load map accordingly
         self.level += 1
         #print("Transitioning from level{} to {}".format(self.level-1, self.level)) #debug
@@ -844,9 +875,12 @@ class Game:
             self.game_map.set_current_level(self.level)
             self.path_grid = self.make_path_grid()
 
-        #if next level file doesn't exist 
+        #if next level file doesn't exist so go back to menu
         except FileNotFoundError:
+            
             print(f"No more levels file not found: {next_level_path}")
+            self.Saveplayer_progress(self.level - 1)
+            self.returntToMenu = True
             return
 
         self.player.x , self.player.y = level_data[f"level{self.level}"]["start_pos"]
@@ -910,6 +944,44 @@ class Game:
 
          # get lighting level from json file for repective level
         self.lightlevel =level_data[f"level{self.level}"]["lighting"]
+
+    def Saveplayer_progress(self, completd_level: int) -> None:
+        """Update player progress in json file"""
+        
+        default_data = {"highest_level": 0, "time": 0}
+        player_data =default_data.copy() # Get copy of defautl data
+
+
+
+        try:
+            with open( playerDataPath, "r") as f:
+
+                loaded = json.load(f)
+
+                if isinstance(loaded, dict):
+
+                    player_data.update(loaded)
+
+        except:
+            pass
+
+        previous_highest = int(player_data.get("highest_level", 0))
+        completed_level = int(completd_level)
+
+        # Only update the recorded run time when a new highest level is achieved.
+        if completed_level > previous_highest:
+            player_data["highest_level"] = completed_level
+            player_data["time"] = int(pygame.time.get_ticks() / 1000)
+        else:
+            player_data["highest_level"] = previous_highest
+
+        
+
+        with open(playerDataPath,"w") as f:
+
+            json.dump(player_data, f, indent=4)
+
+        
 
     def reload_collision_data(self) -> tuple[list[pygame.Rect], list[pygame.Rect]]:
         """
@@ -990,7 +1062,7 @@ class Game:
         enemies never path through tiles they can't physically fit through.
 
         Returns:
-            2D  grid of integers(rows×columns) matching the map's tile dimensions.
+            2D  grid of integers(rowsxcolumns) matching the map's tile dimensions.
         """
 
         # Return cached grid if available
@@ -1116,16 +1188,18 @@ class Game:
         return None
 
     def resolve_pickup_position(self, pickup_data: dict) -> tuple[float, float]:
-        """Resolve pickup coordinates from JSON (numbers or ``center``)."""
-        raw_x = pickup_data.get("x", "center")
-        raw_y = pickup_data.get("y", "center")
+        """Resolve pickup coordinates from JSON (numbers or centre/center)."""
+        raw_x = pickup_data.get("x", "centre")
+        raw_y = pickup_data.get("y", "centre")
 
-        if isinstance(raw_x, str) and raw_x.lower() == "center":
+        centre_aliases = {"centre", "center"}
+
+        if isinstance(raw_x, str) and raw_x.lower() in centre_aliases:
             x = self.game_map.width // 2
         else:
             x = float(raw_x)
 
-        if isinstance(raw_y, str) and raw_y.lower() == "center":
+        if isinstance(raw_y, str) and raw_y.lower() in centre_aliases:
             y = self.game_map.height // 2
         else:
             y = float(raw_y)
@@ -1160,12 +1234,12 @@ class Game:
 
     def get_nearby_pickup(self) -> dict | None:
         """Return the first pickup in range of the player, if any."""
-        player_center_x = self.player.x + self.player.width / 2
-        player_center_y = self.player.y + self.player.height / 2
+        player_centre_x = self.player.x + self.player.width / 2
+        player_centre_y = self.player.y + self.player.height / 2
 
         for pickup in self.level_pickups:
-            dx = player_center_x - pickup["x"]
-            dy = player_center_y - pickup["y"]
+            dx = player_centre_x - pickup["x"]
+            dy = player_centre_y - pickup["y"]
             if dx * dx + dy * dy <= pickup["radius"] * pickup["radius"]:
                 return pickup
         return None
@@ -1199,6 +1273,8 @@ class Game:
         # Reset level and game state
         self.level = 0
         self.game_over = False
+        self.exit_prompt_active = False
+        self.game_over_screen.set_mode("game_over")
         self.death_sound_played = False
         self.spikes_deactivated_sound_played = False
         
@@ -1210,7 +1286,7 @@ class Game:
         # Reset XP
         self.xp = 0
 
-        # Reset weapon progression: start with pistol only
+        # Reset wepon progression: start with pistol only
         for slot_data in self.inventory.items:
             slot_data['item'] = None
         self.inventory.add_item(self.gun, 0)
@@ -1220,7 +1296,7 @@ class Game:
         self.inventory.slot = 0
         self.current_weapon = self.inventory[self.current_weapon_index]['item']
         
-        #reset music
+        #reset musc
         self.music.play_level_music(0)
         
         # reload level 0 map
@@ -1245,7 +1321,7 @@ class Game:
         
         # Reload enemies for level 1
         self.loadEnemiesForLevel(self.enemies) 
-        # Reset camera
+        # Reset camrea
         self.camera.zoom = 10
         self.camera.update(self.player)
         # Reset chests for level 1

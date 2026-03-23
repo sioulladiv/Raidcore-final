@@ -2,7 +2,7 @@ import pygame
 
 class FrustumCuller:
     """
-    Handles frustum culling for the game to optimize rendering performance.
+    Handles frustum culling for the game to optimize renderring performence.
     Only renders objects that are visible within the camera's view.
     """
     
@@ -27,7 +27,7 @@ class FrustumCuller:
         screen_width = rect.width * camera.zoom
         screen_height = rect.height * camera.zoom
         
-        # Check if the transformed rectangle intersects with the screen
+        # Check if the transformed rectangle intersects with the scren
         return (screen_x + screen_width >= 0 and 
                 screen_x <= self.screen_width and
                 screen_y + screen_height >= 0 and 
@@ -40,15 +40,15 @@ class FrustumCuller:
         Args:
             x, y: World coordinates
             camera: Camera object
-            margin: Additional margin around the screen (useful for objects slightly off-screen)
+            margin: Additional margin around screen (useful for objects slightly off-screen)
             
         Returns:
             bool: True if the point is visible, False otherwise
         """
 
         # Transform world coordinates to screen coordinates
-        screen_x = x * camera.zoom + camera.offset_x
-        screen_y = y * camera.zoom + camera.offset_y
+        screen_x = x*camera.zoom + camera.offset_x
+        screen_y = y*camera.zoom + camera.offset_y
         
         # Check if the point is within the screen bounds plus margin
         return (screen_x >= -margin and 
@@ -68,7 +68,7 @@ class FrustumCuller:
         Returns:
             bool: True if the entity is visible, False otherwise
         """
-        entity_rect = pygame.Rect(entity.x, entity.y, entity.width, entity.height)
+        entitiy_rect = pygame.Rect(entity.x, entity.y, entity.width, entity.height)
         
         # Transform to screen coordinates
         screen_x = entity.x * camera.zoom + camera.offset_x
@@ -76,14 +76,15 @@ class FrustumCuller:
         screen_width = entity.width * camera.zoom
         screen_height = entity.height * camera.zoom
         
-        # Check with margin for smooth transitions
+        # Check with margin for smooth transistions
         return (screen_x + screen_width >= -margin and 
                 screen_x <= self.screen_width + margin and
-                screen_y + screen_height >= -margin and 
+                screen_y+ screen_height >=-margin and 
                 screen_y <= self.screen_height + margin)
     
     def get_visible_tile_bounds(self, camera: object, tile_size: int) -> tuple[int, int, int, int]:
         """
+        
         Calculate which tiles are visible based on camera position and zoom.
         
         Args:
@@ -94,17 +95,18 @@ class FrustumCuller:
             tuple: (start_x, start_y, end_x, end_y) tile coordinates
         """
         # Calculate world coordinates of screen corners
-        top_left_world_x = (-camera.offset_x) / camera.zoom
-        top_left_world_y = (-camera.offset_y) / camera.zoom
-        bottom_right_world_x = (self.screen_width - camera.offset_x) / camera.zoom
-        bottom_right_world_y = (self.screen_height - camera.offset_y) / camera.zoom
+        topLeftWorldX = (-camera.offset_x)/camera.zoom
+        topLeftWorldY = (-camera.offset_y)/camera.zoom
+
+        bottomRightWorldX = (self.screen_width -camera.offset_x)/ camera.zoom
+        bottomRightWorldY = (self.screen_height -camera.offset_y)/ camera.zoom
         
         # Convert to tile coordinates with some margin
-        margin_tiles = 2
-        start_x = max(0, int(top_left_world_x // tile_size) - margin_tiles)
-        start_y = max(0, int(top_left_world_y // tile_size) - margin_tiles)
-        end_x = int(bottom_right_world_x // tile_size) + margin_tiles
-        end_y = int(bottom_right_world_y // tile_size) + margin_tiles
+        margine_tiles =2
+        start_x = max(0, int(topLeftWorldX// tile_size) - margine_tiles)
+        start_y = max(0, int(topLeftWorldY //tile_size) - margine_tiles)
+        end_x = int(bottomRightWorldX//tile_size) +margine_tiles
+        end_y = int(bottomRightWorldY //tile_size) +margine_tiles
         
         return start_x, start_y, end_x, end_y
     
@@ -112,13 +114,14 @@ class FrustumCuller:
         """
         Filter a list of entities to only include visible ones.
         
-        Args:
+        Args:                                                                                                                               
             entities: List of entity objects    
             camera: Camera object   
             margin: Additional margin for culling
             
         Returns:
-            list: Filtered list of visible entities
+
+            list: list of entities that are visible
         """
         visible_entities = []
         for entity in entities:

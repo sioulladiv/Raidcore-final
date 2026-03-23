@@ -12,9 +12,9 @@ class Settings:
     def __init__(self) -> None:
         self.settings_file = "config/settings.json"
         self.default_settings = {
-            "master_volume": 50,
-            "music_volume": 50,
-            "sfx_volume": 50,
+            "master_volume": 100,
+            "music_volume": 100,
+            "sfx_volume": 100,
             "fps_cap" : 60
         }
         self.settings = self.load_settings()

@@ -14,27 +14,23 @@ pygame.mixer.init()
 
 
 class Knife(Items):
-    """Melee knife weapon that swings in an arc on left-click.
-
-    Emits a short slash animation and exposes a
-    hit-box rectangle queried by enemies to detect damage each frame.
-    """
+    
     def __init__(self, x: float, y: float, type: str, displaySize: float, height: int = 40, width: int = 5) -> None:
-        """Create a Knife and load its sprite and sound assets.
+        """Create a Knife and load its sprite and sound assets
 
         Args:
-            x: Initial world x-coordinate.
-            y: Initial world y-coordinate.
-            type: Weapon type identifier (currently only ``'knife'``
-                is supported).
-            displaySize: Scaling ratio (screen_width / 2560).
-            height: Base sprite height before scaling (default 40).
-            width: Base sprite width before scaling (default 5).
+            x: x coordinate
+            y: y coordinate
+            type: Weapon type identifier
+            displaySize: Scaling ratio 
+            height: Base sprite height before scaling
+            width: Base sprite width before scaling 
         """
-        # Knife base size
+        #knife base size
         base_width, base_height = width, height
         scale_factor = 8 if type == "knife" else 1
 
+        #inistialise parent class then apply scaling for knife sprite and hitbox size
         super().__init__(x, y, type, base_height, base_width)
         self.width = base_width*displaySize*scale_factor
         self.height = base_height *displaySize*scale_factor
@@ -43,11 +39,10 @@ class Knife(Items):
 
         self.attackspeed = 0.3
         self.attacktimer = 0
-        self.damage = 0.5
+        #self.damage = 0.001
 
 
         self.angle = 0
-
         self.y_offset =6*self.displaySize
         self.orbital_distance = 5*self.displaySize
 
@@ -69,28 +64,31 @@ class Knife(Items):
 
             self.slash_sound = None
 
+        #may add more blade type weapons later such as an axe or spear of machete
         if self.type == "knife":
             self.attackspeed = 0.2  
-            self.damage = 2
+            self.damage = 0.5
             self.image = pygame.image.load("./Dungeon/frames/knife.png")  
             self.image = pygame.transform.scale(self.image,(self.width, self.height))
     
     def update(self, camera: Camera | None = None,player:Player|None =None, dt: float = 0, collision_tiles: list[pygame.Rect] | None = None) -> None:
         """
-        Update knife angle and slash animation.
+        Update knife angle and slash animation
 
         Args:
-            camera: Active camera for world to mouse coordinate conversion.
-            player: Player entity used to anchor the knife's orbit position.
+            camera:  camera for world to mouse coordinate conversion
+            player: player entity used to position orbit position
             dt: Delta time in milliseconds.
-            collision_tiles: Unused; kept for signature parity with Gun.
+            collision_tiles: unused
         """
-        if not hasattr(self, 'pointing_left'):
-            self.pointing_left = False
+
+        #
+        if not hasattr(self, 'pointing_left'):self.pointing_left = False
         
         if self.attacktimer > 0:
 
-            self.attacktimer -= dt/1000.0 
+            self.attacktimer -=dt/1000.0 
+
             self.can_attack = False
             
             #update slash animation
@@ -111,13 +109,13 @@ class Knife(Items):
         if camera and player:
             mouse_x,mouse_y = pygame.mouse.get_pos()
 
-            player_center_x = player.x + player.width/2
-            player_center_y = player.y + player.height/2 +self.y_offset
+            playerCentreX = player.x + player.width/2
+            playerCentreY = player.y + player.height/2 +self.y_offset
 
             world_mouse_x = (mouse_x - camera.offset_x)/camera.zoom
             world_mouse_y = (mouse_y -camera.offset_y)/ camera.zoom
             # Get angle from player to mouse
-            baseAngle = math.atan2( world_mouse_y - player_center_y, world_mouse_x - player_center_x)
+            baseAngle = math.atan2( world_mouse_y - playerCentreY, world_mouse_x - playerCentreX)
             # Flip knife based on angle to prevent upside down sprite which looks off
             if self.pointing_left and (baseAngle <math.pi/2 - 0.1 and baseAngle >-math.pi /2 +0.1):
                 self.pointing_left = False
@@ -135,22 +133,23 @@ class Knife(Items):
             # debug mode so that if no camera just point toward mouse without converting world coords
             mouse_x, mouse_y = pygame.mouse.get_pos()
 
-            player_center_x = player.x + player.width/2
-            player_center_y = player.y + player.height/2 +self.y_offset
+            player_centre_x = player.x + player.width/2
+            player_centre_y = player.y + player.height/2 +self.y_offset
             
-            self.angle = math.atan2(mouse_y - player_center_y, mouse_x - player_center_x)
+            self.angle = math.atan2(mouse_y - player_centre_y, mouse_x - player_centre_x)
         else:
             mouse_x, mouse_y = pygame.mouse.get_pos()
             self.angle = math.atan2(mouse_y - self.y, mouse_x - self.x)
 
     def draw(self, surface: pygame.Surface, camera: Camera|None = None, player: Player|None = None, dt: float = 0) -> None:
         """
-        Render the knife sprite and trigger an attack swing on click.
+        Render the knife sprite and trigger an attack swing on click
 
         Args:
             surface: Pygame surface to draw onto.
-            camera: Active camera for coordinate transformations.
-            player: Player entity used to anchor the knife.
+            camera: Active camera for coordinate transformations
+
+            player: Player entity used to position the knife
             dt: Delta time in milliseconds.
         """
 
@@ -169,51 +168,54 @@ class Knife(Items):
         # Flip knige sprite if pointing left to prevent upide down sprite which looks weird
         if self.pointing_left: knife_image = pygame.transform.flip(knife_image, False, True)
 
-        total_rotation=self.angle +self.slash_rotation
+        totalRotatoin=self.angle +self.slash_rotation
         
-        rotated_image = pygame.transform.rotate(knife_image, -math.degrees(total_rotation))
-        rotated_rect = rotated_image.get_rect()
+        rotated_image= pygame.transform.rotate(knife_image, -math.degrees(totalRotatoin))
+        rotatedRect =rotated_image.get_rect()
 
-        # If camera is available convert world coordinates to screen coordinates for drawing
+        # if camera available convert world coordinates to screen coordinates for drawing
         if camera:
-            draw_x = self.x * camera.zoom + camera.offset_x
-            draw_y = self.y * camera.zoom + camera.offset_y
+            draw_x =self.x*camera.zoom + camera.offset_x
+            draw_y = self.y*camera.zoom + camera.offset_y
 
-            rotated_rect.center = (draw_x, draw_y)
-
-            surface.blit(rotated_image, rotated_rect)
+            rotatedRect.center =(draw_x, draw_y)
+            surface.blit(rotated_image, rotatedRect)
         else:
-            #if no camera just draw at world coords (debug)
-            rotated_rect.center = (self.x, self.y)
 
-            surface.blit(rotated_image, rotated_rect)
+            #if no camera just draw at world coords (debug)
+            rotatedRect.center = (self.x, self.y)
+
+            surface.blit(rotated_image, rotatedRect)
         
-        # Handle knife attack on mouse click
-        if pygame.mouse.get_pressed()[0] and player and camera and self.can_attack:
+        # Handle knife atack on mouse click
+        #extra checks incase not everythinn is initilised properly
+        if pygame.mouse.get_pressed()[0]   and player and camera and self.can_attack:
             self.attacktimer = self.attackspeed
             self.is_slashing = True
+
             # play slash sound with settings volume applied
             if self.slash_sound:
                 base_volume = 0.3
-                final_volume = base_volume * game_settings.get_sfx_volume()
+                final_volume = base_volume*game_settings.get_sfx_volume()
                 self.slash_sound.set_volume(final_volume)
                 self.slash_sound.play()
 
     def get_attack_rect(self, camera: Camera| None = None) -> pygame.Rect | None:
-        """Returns the attack hitbox rectangle for the knife"""
+        """Returns the attack hitbox rectangle for knife"""
 
         if not hasattr(self, 'x') or not hasattr(self, 'y'):
             return None
         
         
-        # Calculate center of the attack hitbox based on the knife angle and range
-        attack_x = self.x + math.cos(self.angle)*10
-        attack_y = self.y + math.sin(self.angle)*10
+        # Calculate centre of the attack hitbox based on the knife angle
+        attackX= self.x+math.cos(self.angle)*10
+        attackY= self.y+math.sin(self.angle)*10
         
         return pygame.Rect(
 
-            attack_x - 10,
-            attack_y - 10,
+            attackX - 10,
+            attackY - 10,
             20,
             20
+            
         )

@@ -9,7 +9,7 @@
     },
     "level2": {
         "start_pos": [390, 740],
-        "lighting": 225,
+        "lighting": 215,
         "item_pickups": [
             {
                 "item_type": "knife",
@@ -21,6 +21,7 @@
     },
     "level3": {
         "start_pos": [871, 876],
-        "lighting": 240
+        "lighting": 220
     }
 }
+

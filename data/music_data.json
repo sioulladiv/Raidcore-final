@@ -22,21 +22,21 @@
    ],
    "level3": [
       {
-         "file": "Assets/music/WizardInTower.mp3",
-         "volume": 0.9,
+         "file": "Assets/music/No Copyright Dark Fantasy Music Mix _ Flameheart No AI.mp3",
+         "volume": 0.5,
          "loop": true
       }
    ],
    "menu": [
       {
-         "file": "Assets/music/WizardInTower.mp3",
+         "file": "Assets/music/GAME OVER OST - Accentus.mp3",
          "volume": 0.6,
          "loop": true
       }
    ],
    "game_over": [
       {
-         "file": "Assets/music/sad-meow-song.mp3",
+         "file": "Assets/music/GAME OVER OST - Accentus.mp3",
          "volume": 0.5,
          "loop": false
       }
