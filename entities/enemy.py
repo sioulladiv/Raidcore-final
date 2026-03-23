@@ -6,11 +6,13 @@ from entities.particle import Particle
 from utils.pathfinding import Pathfind
 from config.game_settings import game_settings
 import os
+from typing import TYPE_CHECKING
 
 from entities.player import Player
 from world.camera import Camera
 from ui.health_bar import HealthBar
-from game import Game
+if TYPE_CHECKING:
+    from game import Game
 
 tile_size = 16
 

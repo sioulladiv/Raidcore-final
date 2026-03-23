@@ -6,7 +6,8 @@ from typing import TYPE_CHECKING
 from config.game_settings import game_settings
 
 from world.camera import Camera
-from game import Game
+if TYPE_CHECKING:
+    from game import Game
 
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

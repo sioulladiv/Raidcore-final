@@ -320,7 +320,7 @@ class Game:
         # Initialise dust particle system for lighting effects
         #self explanatory but if you increase num_particles you will get more particles but it will run slower
         
-        self.dust_particles = DustParticleSystem(num_particles=60, light_radius=350)
+        self.dust_particles = DustParticleSystem(num_particles=60, lightRad=350)
         player_centre_x = self.player.x + self.player.width/ 2
         player_centre_y = self.player.y+ self.player.height / 2
         self.dust_particles.initialise(player_centre_x, player_centre_y)

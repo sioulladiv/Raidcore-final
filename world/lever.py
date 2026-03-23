@@ -7,7 +7,6 @@ from entities.player import Player
 
 
 class Lever:
- 2, pulling all four levers deactivates the spike traps.
     def __init__(self, x: float, y: float, task_type: str, height: int = 32, width: int = 32, lever_id: str | None = None) -> None:
         """Create a lever.
 
